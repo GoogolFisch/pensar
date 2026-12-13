@@ -1,1 +1,1 @@
-# c-base-project
+# A SLR parser written in C

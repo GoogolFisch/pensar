@@ -1,0 +1,45 @@
+
+// Definition of words
+rSpace     = /[\s\t]*/
+rWord      = /[0-9A-Za-z_]+/
+rComment   = /\/\/[^\n]*/
+rAssign    = /\=/
+rReg       = /[^\n]+/
+/
+rUnFold    = /\*/
+rHide      = /\./
+rRaw       = /\@/
+rCopy      = /\#/
+/
+rNewLine   = /\n/
+// Note easy definition of
+// all symbols have to be escaped
+// \w Word so [A-Za-z0-9_]
+// \n will be newLine
+// . will be anything
+// + will be match more/any
+
+
+
+
+// Morphing definition
+_        = Start
+Start    = Expr rNewLine. Start*
+Start    = rNewLine. Start*
+Start    = Expr
+Expr     =
+Expr     = rWord rSpace. rAssign. rSpace. ExprList Endings rSpace.
+Expr     = rComment.
+ExprList =
+ExprList = Eval rSpace. Mods  rSpace. ExprList*
+Eval     = rWord
+Eval     = Regex
+Regex    = /\//      Regs /\//
+Regs     = \//\/./   Regs
+Regs     = /[^\\\/]/ Regs
+
+Mods     = rUnFold
+Mods     = rHide
+Mods     = rRaw
+Mods     = rCopy
+Endings  = /\-\>/ rSpace. rWord
