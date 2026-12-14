@@ -5,13 +5,12 @@ rWord      = /[0-9A-Za-z_]+/
 rComment   = /\/\/[^\n]*/
 rAssign    = /\=/
 rReg       = /[^\n]+/
-/
+rNewLine   = /\n/
+
 rUnFold    = /\*/
 rHide      = /\./
 rRaw       = /\@/
 rCopy      = /\#/
-/
-rNewLine   = /\n/
 // Note easy definition of
 // all symbols have to be escaped
 // \w Word so [A-Za-z0-9_]
@@ -34,7 +33,7 @@ ExprList =
 ExprList = Eval rSpace. Mods  rSpace. ExprList*
 Eval     = rWord
 Eval     = Regex
-Regex    = /\//      Regs /\//
+Regex    = /\//.     Regs /\//.
 Regs     = \//\/./   Regs
 Regs     = /[^\\\/]/ Regs
 

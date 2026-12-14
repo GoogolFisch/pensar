@@ -54,6 +54,12 @@ static int pensarRegex__getMappedChar(
 	if     (readChar == 'n')pre->accepts['\n'] = 1;
 	else if(readChar == 'r')pre->accepts['\r'] = 1;
 	else if(readChar == 't')pre->accepts['\t'] = 1;
+	else if(readChar == 's'){
+		pre->accepts[' ' ] = 1;
+		pre->accepts['\t'] = 1;
+		pre->accepts['\r'] = 1;
+		pre->accepts['\n'] = 1;
+	}
 	else if(readChar == 'x'){
 		uint8_t readCharHigh = pensarFileData_getAt(fData,*offset);
 		(*offset)++;
