@@ -236,9 +236,9 @@ struct Strings *task_walk_direntry_filtered(char *path,FILTER_DIR filter){
 		if(next == NULL)break;
 		DIR *d;
 		struct dirent *dp;
-		d = opendir(path);
+		d = opendir(next);
 		while((dp = readdir(d)) != NULL){
-			relPath = string_copy_margin(next,strlen(dp->d_name) + 1);
+			relPath = string_copy_margin(next,strlen(dp->d_name) + 2);
 			int32_t offset = strlen(next);
 			int32_t flength = strlen(dp->d_name);
 			strncpy(relPath + offset,dp->d_name,flength + 1);
@@ -246,6 +246,8 @@ struct Strings *task_walk_direntry_filtered(char *path,FILTER_DIR filter){
 			if(filter(relPath,dp)){
 				strings_append(&sout,relPath);
 			}else if (dp->d_type == DT_DIR && dp->d_name[0] != '.') {
+				relPath[offset + flength] = '/';
+				relPath[offset + flength + 1] = 0;
 				strings_append(&backlog,relPath);
 			}else{
 				free(relPath);

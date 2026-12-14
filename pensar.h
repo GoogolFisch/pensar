@@ -4,6 +4,7 @@
 #include<stddef.h>
 #include<sys/types.h>
 #include<string.h>
+#include<stdio.h>
 //#include<stdlib.h>
 //#include<stdio.h>
 
@@ -15,6 +16,11 @@ typedef struct PensarFileData{
 	PensarFlags flags;
 	char       *data;
 } PensarFileData;
+typedef struct PensarSlice{
+	size_t          offset;
+	size_t          length;
+	PensarFileData *data;
+}PensarSlice;
 
 typedef struct PensarLocation{
 	int32_t row,col;
@@ -24,8 +30,8 @@ typedef struct PensarLocation{
 }PensarLocation;
 typedef struct PensarNode{
 	ssize_t        refCount;
-	PensarFlags    falgs;
-	char          *ruleName;
+	PensarFlags    flags;
+	PensarSlice    ruleName;
 	PensarLocation loc;
 	struct PensarArray children;
 }PensarNode;
@@ -40,8 +46,14 @@ struct Pensar_free_set{
 	char forceFree;
 	char doDec;
 };
+struct Pensar_print_set{
+	int indent;
+	FILE* outFile;
+	char noNewline;
+};
 // ================
 
+// -main
 ssize_t pensar_getRefCount(void *data);
 ssize_t pensar_incRefCount(void *data);
 ssize_t pensar_decRefCount(void *data);
@@ -56,6 +68,15 @@ PensarFileData *pensar_getFileData_(char *filePath,struct Pensar_gfd_set setting
 ssize_t pensar_freeFileData_(PensarFileData *fData,struct Pensar_free_set settings);
 #define pensar_freeFileData(fData,...) pensar_freeFileData_(fData,(struct Pensar_free_set){__VA_ARGS__})
 
+void pensarLocation_print_(PensarLocation node,struct Pensar_print_set settings);
+#define pensarLocation_print(node,...) pensarLocation_print_(node,(struct Pensar_print_set){__VA_ARGS__})
+
+void pensarSlice_print_(PensarSlice node,struct Pensar_print_set settings);
+#define pensarSlice_print(node,...) pensarSlice_print_(node,(struct Pensar_print_set){__VA_ARGS__})
+
+ssize_t pensarSlice_free_(PensarSlice node,struct Pensar_free_set settings);
+#define pensarSlice_free(node,...) pensarSlice_free_(node,(struct Pensar_free_set){__VA_ARGS__})
+
 // -parser
 
 struct PensarP_ff_set{
@@ -63,9 +84,16 @@ struct PensarP_ff_set{
 	char printDebug;
 };
 PensarParser *pensarParser_fromFile_(PensarFileData *fData,struct PensarP_ff_set settings);
-#define pensarParser_fromFile(fData,...) pensarParser_fromFile_(fData,(struct pensarP_ff_set){__VA_ARGS__})
+#define pensarParser_fromFile(fData,...) pensarParser_fromFile_(fData,(struct PensarP_ff_set){__VA_ARGS__})
 
 PensarParser *pensarParser_free_(PensarParser *pars,struct Pensar_free_set settings);
-#define pensarParser_free(pars,...) pensarParser_free_(pars,(struct pensar_free_set){__VA_ARGS__})
+#define pensarParser_free(pars,...) pensarParser_free_(pars,(struct Pensar_free_set){__VA_ARGS__})
+
+// -node
+void pensarNode_print_(PensarNode *node,struct Pensar_print_set settings);
+#define pensarNode_print(node,...) pensarNode_print_(node,(struct Pensar_print_set){__VA_ARGS__})
+
+ssize_t pensarNode_free_(PensarNode *node,struct Pensar_free_set settings);
+#define pensarNode_free(node,...) pensarNode_free_(node,(struct Pensar_free_set){__VA_ARGS__})
 
 #endif

@@ -1,7 +1,7 @@
 #ifndef PENSAR_PARSER_C_
 #define PENSAR_PARSER_C_
 #include"./pensar-struct.c"
-#include"./pensar.h"
+#include"../pensar.h"
 
 
 PensarParser *pensarParser_fromFile_(PensarFileData *fData,struct PensarP_ff_set settings){

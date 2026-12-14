@@ -1,7 +1,7 @@
 #ifndef PENSAR_STRUCT_C_
 #define PENSAR_STRUCT_C_
 
-#include"./pensar.h"
+#include"../pensar.h"
 #include<stdlib.h>
 #include<stdio.h>
 

@@ -1,3 +1,5 @@
 #include"./core/pensar-main.c"
 #include"./core/pensar-struct.c"
 #include"./core/pensar-parser.c"
+#include"./core/pensar-regex.c"
+#include"./core/pensar-node.c"

@@ -1,7 +1,7 @@
 #ifndef PENSAR_REGEX_C_
 #define PENSAR_REGEX_C_
-#inclide"../pensar.h"
-#inclide"./pensar-struct.h"
+#include"../pensar.h"
+#include"./pensar-struct.c"
 
 struct PensarRegexElement{
 	char accepts[256];
@@ -21,12 +21,12 @@ struct PensarRegex{
             array = realloc(array,sizeof(array[0])*capacity);                  \
         }                                                                      \
         array[length] = element;                                               \
-        length++;
-    }while(0);
+        length++;                                                              \
+    } while(0);
 
 // 0 for success;
 static int pensarRegex__getMappedChar(
-		PensarFileData *fData,struct PensarRegexElement *elm,
+		PensarFileData *fData,struct PensarRegexElement *pre,
 		size_t *offset){
 
 	uint8_t readChar;
@@ -47,11 +47,10 @@ static int pensarRegex__getMappedChar(
 	if(readChar == '.')
 		for(int32_t idx = 0;idx<256;idx++)
 			pre->accepts[idx] = 1;
-	(*offset)--;
 	if(readChar != '\\')
 		return 256;
 	readChar = pensarFileData_getAt(fData,*offset);
-	(*offset)++;
+		(*offset)++;
 	if     (readChar == 'n')pre->accepts['\n'] = 1;
 	else if(readChar == 'r')pre->accepts['\r'] = 1;
 	else if(readChar == 't')pre->accepts['\t'] = 1;
@@ -74,22 +73,22 @@ static int pensarRegex__getRangedChar(
 		size_t *offset){
 	struct PensarRegexElement regLow  = (struct PensarRegexElement){.repeating = 1};
 	struct PensarRegexElement regHigh = (struct PensarRegexElement){.repeating = 1};
-	while(1){
-#define pensar_regex_early_exit(rchar,off) do{                                 \
+	while(*offset < fData->length){
+#define pensar_regex_early_exit(rchar,off)                                     \
   if(rchar == ']')break;                                                       \
   if(rchar ==  0 )break;                                                       \
   if(rchar == '/'){                                                            \
     (*off)--;                                                                  \
     return rchar;                                                              \
-  } }while(0)
+  }
 		regLow  = (struct PensarRegexElement){.repeating = 1};
 		regHigh = (struct PensarRegexElement){.repeating = 1};
 		int readChar = pensarRegex__getMappedChar(fData,&regLow,offset);
 		pensar_regex_early_exit(readChar,offset);
-		char preNext = pensarFileData_getAt(fData,offset);
+		char preNext = pensarFileData_getAt(fData,*offset);
 		if(preNext != '-'){
 			for(int idx = 0;idx < 256;idx++)
-				elm->accepts[idx] |= regLow->accepts[idx];
+				elm->accepts[idx] |= regLow.accepts[idx];
 			continue;
 		}
 		(*offset)++;
@@ -97,13 +96,21 @@ static int pensarRegex__getRangedChar(
 		pensar_regex_early_exit(readChar,offset);
 		char didStart = 0;
 		for(int idx = 0;idx < 256;idx++){
-			if(regLow->accepts[idx])didStart = 1;
+			if(regLow.accepts[idx])didStart = 1;
 			elm->accepts[idx] |= didStart;
-			if(regHigh->accepts[idx])didStart = 0;
+			if(regHigh.accepts[idx])didStart = 0;
 		}
 #undef pensar_regex_early_exit
 	}
 	return 256;
+}
+static void pensarRegex__invertElement(struct PensarRegexElement *elm){
+	for(int idx=0;idx < 256;idx++){
+		if(elm->accepts[idx])
+			elm->accepts[idx] = 0;
+		else
+			elm->accepts[idx] = 1;
+	}
 }
 struct PensarRegex *pensarRegex_fromFileData(PensarFileData *fData,PensarLocation begin){
 	size_t capacity = 128;
@@ -113,27 +120,33 @@ struct PensarRegex *pensarRegex_fromFileData(PensarFileData *fData,PensarLocatio
 	size_t offset = begin.endIdx;
 	struct PensarRegexElement region = (struct PensarRegexElement){.repeating = 1};
 	int readChar = 1;
-	for(;readChar;offset++){
+	for(;readChar;){
 		region = (struct PensarRegexElement){.repeating = 1};
 		
 		readChar = pensarRegex__getMappedChar(fData,&region,&offset);
 		while(readChar == '[' ){
-			readChar = pensarRegex__getRangedChar(dFata,&region,&offset);
+			char doInvert = pensarFileData_getAt(fData,offset) == '^';
+			if(doInvert)
+				offset++;
+			readChar = pensarRegex__getRangedChar(fData,&region,&offset);
+			if(doInvert)
+				pensarRegex__invertElement(&region);
 		}
 		if(readChar == 256){
 			pensar_append_dynamicArray(elms,length,capacity, region);
 			continue;
 		}
 		if(readChar == '?'){elms[length - 1].repeating = 0;}
-		if(readChar == '*'){elms[length - 1].repeating = 2;}
-		if(readChar == '+'){elms[length - 1].repeating = 3;}
+		if(readChar == '+'){elms[length - 1].repeating = 2;}
+		if(readChar == '*'){elms[length - 1].repeating = 3;}
 		if(readChar == '/')break;
 	}
 	struct PensarRegex *regs = malloc(sizeof(struct PensarRegex));
 	regs->rule = elms;
+	regs->ruleLength = length;
 	regs->refCount = 0;
 	regs->loc = pensarLocation_range(fData,begin,offset);
-	return elms;
+	return regs;
 }
 void pensarRegex_free(struct PensarRegex *regex){
 	if(regex->rule)free(regex->rule);
@@ -143,14 +156,14 @@ PensarNode *pensarRegex_parseRegex(struct PensarRegex *regex,PensarFileData *fDa
 	size_t offset = begin.endIdx;
 	int ruleIdx = 0;
 	//
-	int readChar;
+	int readChar = 1;
 	char didRepeat = 0;
-	while(readChar){
+	while(1){
 		readChar = (uint8_t)pensarFileData_getAt(fData,offset);
 		if(ruleIdx >= regex->ruleLength)
 			break;
-		struct PensarRegexElement *elm = regex->rule[ruleIdx];
-		if(!elm->accepts[readChar]){
+		struct PensarRegexElement *elm = &(regex->rule[ruleIdx]);
+		if(!elm->accepts[readChar] || offset >= fData->length){
 			if(elm->repeating == 0              ) goto pensarRegexParse_NextRule;
 			if(elm->repeating == 1              ) break;
 			if(elm->repeating == 2 &&  didRepeat) goto pensarRegexParse_NextRule;
@@ -160,20 +173,20 @@ PensarNode *pensarRegex_parseRegex(struct PensarRegex *regex,PensarFileData *fDa
 		}
 		offset++;
 		didRepeat = 1;
-		if(elm->repeating <= 2)goto pensarRegexParse_NextRule;
+		if(elm->repeating < 2)goto pensarRegexParse_NextRule;
 		continue;
 pensarRegexParse_NextRule:
 		ruleIdx++;
 		didRepeat = 0;
 	}
 	//
-	if(ruleIdx < ruleLength){
+	if(ruleIdx < regex->ruleLength){
 		return NULL;
 	}
 	PensarNode *node = malloc(sizeof(PensarNode));
 	node->refCount = 0;
 	node->flags    = 0;
-	node->ruleName = NULL;
+	node->ruleName = (PensarSlice){0};
 	node->loc      = pensarLocation_range(fData,begin,offset);
 	node->children.length   = 0;
 	node->children.capacity = 0;

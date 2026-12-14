@@ -1,4 +1,4 @@
-#include"./pensar.h"
+#include"../pensar.h"
 #include"./pensar-struct.c"
 
 
@@ -17,7 +17,7 @@ ssize_t pensar_decRefCount(void *data){
 
 PensarFileData *pensar_getFileData_(char *filePath,struct Pensar_gfd_set settings){
 	char *fileData;
-	size_t fileLength = settings.readLengt;
+	size_t fileLength = settings.readLength;
 	if(settings.useRaw){
 		fileData = filePath;
 		if(fileLength == 0){
@@ -43,20 +43,21 @@ PensarFileData *pensar_getFileData_(char *filePath,struct Pensar_gfd_set setting
 	return pfd;
 }
 ssize_t pensar_freeFileData_(PensarFileData *fData,struct Pensar_free_set settings){
+	if(fData == NULL)return 0;
 	if(settings.doDec){
 		fData->refCount -= settings.doDec;
 	}
 	if(settings.forceFree){
 		fData->refCount = 0;
 	}
-	if(fData->refCount <= 0){
-		if(!(fData->flags & 1)){
-			free(fData->data);
-		}
-		free(fData);
-		return 0;
+	if(fData->refCount > 0)
+		return fData->refCount;
+
+	if(!(fData->flags & 1)){
+		free(fData->data);
 	}
-	return fData->refCount;
+	free(fData);
+	return 0;
 }
 char pensarFileData_getAt(PensarFileData *fData,size_t offset){
 	if(fData->length <= offset){
@@ -66,18 +67,51 @@ char pensarFileData_getAt(PensarFileData *fData,size_t offset){
 }
 
 PensarLocation pensarLocation_range(PensarFileData *fData,PensarLocation loc,size_t offset){
+	if(loc.endRow == 0)loc.endRow = 1;
+	if(loc.endCol == 0)loc.endCol = 1;
 	PensarLocation counting = loc;
 	counting.row = loc.endRow;
 	counting.col = loc.endCol;
 	counting.idx = loc.endIdx;
-	for(;counting.idx < offset;counting.idx++){
-		char readChar = pensarFileData_getAt(fData,counting.idx);
+	for(;(size_t)counting.endIdx < offset;counting.endIdx++){
+		char readChar = pensarFileData_getAt(fData,counting.endIdx);
 		if(readChar == '\n'){
-			counting.col = 0;
-			counting.row++;
+			counting.endCol = 0;
+			counting.endRow++;
 		}
-		counting.col++;
+		counting.endCol++;
 	}
 	return counting;
 }
 
+void pensarLocation_print_(PensarLocation loc,struct Pensar_print_set settings){
+	FILE *fout = settings.outFile;
+	if(settings.outFile == NULL)fout = stdout;
+	fprintf(fout,"%*.s",settings.indent,"");
+
+	fprintf(fout,"(%d:%d:%ld - %d:%d:%ld)",
+			loc.row   ,loc.col   ,loc.idx,
+			loc.endRow,loc.endCol,loc.endIdx
+			);
+	if(!settings.noNewline){
+		fprintf(fout,"\n");
+	}
+}
+
+ssize_t pensarSlice_free_(PensarSlice slice,struct Pensar_free_set settings){
+	return pensar_freeFileData_(slice.data,settings);
+}
+void pensarSlice_print_(PensarSlice slice,struct Pensar_print_set settings){
+	FILE *fout = settings.outFile;
+	if(settings.outFile == NULL)fout = stdout;
+	fprintf(fout,"%*.s",settings.indent,"");
+	if(slice.data == NULL){
+	fprintf(fout,"(NULL)");
+	}else{
+	fprintf(fout,"%.*s",(int)(slice.length),&(slice.data->data[slice.offset]));
+	}
+
+	if(!settings.noNewline){
+		fprintf(fout,"\n");
+	}
+}

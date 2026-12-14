@@ -1,9 +1,10 @@
 #include"./builder/util.h"
 
+#define CC "cc"
 
 void bmain_rebuild_self(int32_t argc,char **argv,struct Tasks *t){
 	argc = argc;
-	task_set_file(t,"gcc");
+	task_set_file(t,CC);
 	task_add_args_many(t,"./build.c","-o","boot","-g","-Wall","-Wextra",NULL);
 	task_exec(t);
 	task_clear_args(t);
@@ -31,7 +32,7 @@ char *bmain_test_compile(int32_t argc,char **argv,char *path,struct Strings **fl
 	copyName[ending + 1] = 't';
 	copyName[ending + 2] =   0;
 	task_clear_args(t);
-	task_set_file(t,"gcc");
+	task_set_file(t,CC);
 	task_add_args_merge(t,*flags);
 	task_add_args_many(t,path,"-o",copyName,NULL);
 	task_exec(t);
@@ -95,6 +96,12 @@ int32_t main(int32_t argc,char **argv){
 		task_await(&t);
 		return 0;
 	}
+	//
+	task_clear_args(&t);
+	task_set_file(&t,CC);
+	task_add_args_merge(&t,flags);
+	task_add_args_many(&t,"-c","-o","pensar.o","./pensar-compile-unit.c",NULL);
+	task_exec(&t);
 	//
 	task_await(&t);
 	return 0;
