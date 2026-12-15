@@ -3,17 +3,6 @@
 #include"../pensar.h"
 #include"./pensar-struct.c"
 
-struct PensarRegexElement{
-	char accepts[256];
-	char repeating;
-};
-struct PensarRegex{
-	ssize_t refCount;
-	PensarLocation loc;
-
-	int32_t ruleLength;
-	struct PensarRegexElement *rule;
-};
 
 #define pensar_append_dynamicArray(array,length,capacity,element) do{          \
         if(length >= capacity){                                                \

@@ -31,11 +31,11 @@ PensarNode *pensarRegex_parseRegex(struct PensarRegex *regex,PensarFileData *fDa
 //pensar-parser
 
 enum PensarParserFlags{
-	PensarParse_None   = 0,
-	PensarParse_UnFold = 1,
-	PensarParse_Hide   = 2,
-	PensarParse_Raw    = 4,
-	PensarParse_Copy   = 8,
+	PensarParser_None   = 0,
+	PensarParser_UnFold = 1,
+	PensarParser_Hide   = 2,
+	PensarParser_Raw    = 4,
+	PensarParser_Copy   = 8,
 };
 struct PensarParserElement{
 	PensarSlice          rule;
@@ -43,7 +43,7 @@ struct PensarParserElement{
 	size_t              flags;
 	struct PensarRegex *regex;
 };
-struct PensarParseLine{
+struct PensarParserLine{
 	//ssize_t        refCount;
 	PensarLocation loc;
 	PensarSlice    fnName;

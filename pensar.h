@@ -86,7 +86,7 @@ struct PensarP_ff_set{
 PensarParser *pensarParser_fromFile_(PensarFileData *fData,struct PensarP_ff_set settings);
 #define pensarParser_fromFile(fData,...) pensarParser_fromFile_(fData,(struct PensarP_ff_set){__VA_ARGS__})
 
-PensarParser *pensarParser_free_(PensarParser *pars,struct Pensar_free_set settings);
+ssize_t pensarParser_free_(PensarParser *pars,struct Pensar_free_set settings);
 #define pensarParser_free(pars,...) pensarParser_free_(pars,(struct Pensar_free_set){__VA_ARGS__})
 
 // -node

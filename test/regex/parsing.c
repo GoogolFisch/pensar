@@ -33,6 +33,7 @@ void runtesting(PensarFileData *pfd,int prit){
 
 
 int main(int argc,char **argv){
+	argv = argv;
 	
 	runtesting(pensar_getFileData("a+b?"  ,.useRaw=1),argc > 1);
 	runtesting(pensar_getFileData("[0-9]+",.useRaw=1),argc > 1);
