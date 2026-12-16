@@ -107,6 +107,22 @@ static void pensarRegex__invertElement(struct PensarRegexElement *elm){
 			elm->accepts[idx] = 1;
 	}
 }
+char pensarRegex_equals(struct PensarRegex *base, struct PensarRegex *compear){
+	// the easy way out.
+	if(base->ruleLength != compear->ruleLength)
+		return 0;
+	struct PensarRegexElement *baseElm,*compElm;
+	for(size_t over = 0;over < base->ruleLength;over++){
+		baseElm = &(base   ->rule[over]);
+		compElm = &(compear->rule[over]);
+		if(baseElm->repeating != compElm->repeating)return 0;
+		for(int idx = 0;idx < 256;idx++){
+			if(baseElm->accepts[idx] != compElm->accepts[idx])
+				return 0;
+		}
+	}
+	return 1;
+}
 struct PensarRegex *pensarRegex_fromFileData(PensarFileData *fData,PensarLocation begin){
 	size_t capacity = 128;
 	size_t length   =   0;
@@ -144,12 +160,13 @@ struct PensarRegex *pensarRegex_fromFileData(PensarFileData *fData,PensarLocatio
 	return regs;
 }
 void pensarRegex_free(struct PensarRegex *regex){
+	if(regex == NULL)return;
 	if(regex->rule)free(regex->rule);
 	free(regex);
 }
 PensarNode *pensarRegex_parseRegex(struct PensarRegex *regex,PensarFileData *fData,PensarLocation begin){
 	size_t offset = begin.endIdx;
-	int ruleIdx = 0;
+	size_t ruleIdx = 0;
 	//
 	int readChar = 1;
 	char didRepeat = 0;
@@ -187,6 +204,19 @@ pensarRegexParse_NextRule:
 	node->children.capacity = 0;
 	node->children.data     = NULL;
 	return node;
+}
+
+void pensarRegex_print_(struct PensarRegex *regex,struct Pensar_print_set settings){
+	if(settings.outFile == NULL)
+		settings.outFile = stdout;
+	FILE *fout = settings.outFile;
+	fprintf(fout,"%*.s",settings.indent,"");
+
+	fprintf(fout,"%ld",regex->ruleLength);
+
+	if(!settings.noNewline){
+		fprintf(fout,"\n");
+	}
 }
 
 

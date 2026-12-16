@@ -100,23 +100,15 @@ static struct PensarParserLine pensarParser__readList(PensarFileData *fData,Pens
 	PensarSlice fnName   = pensarParser__readWordSlice(fData,begin);
 	PensarSlice fnCallback = {0};
 	offset = fnName.length + fnName.offset;
-	offset = pensarParser__skipWhitespace(fData,offset);
 	struct PensarParserElement *ppeList = malloc(sizeof(struct PensarParserElement) * capacity);
 	while(1){
+		offset = pensarParser__skipWhitespace(fData,offset);
 		begin = pensarLocation_range(fData,begin,offset);
 		readChar = pensarFileData_getAt(fData,offset);
 		if(offset >= fData->length || readChar == '\n'){break;}
 		// read function callback
-		if(pensarParser__lineSetCallback(fData, &begin,&offset,&fnCallback))
+		if(pensarParser__lineSetCallback(fData,  &begin,&offset,&fnCallback))
 			continue;
-		/*if(readChar == '-'){
-			offset += 2;
-			offset = pensarParser__skipWhitespace(fData,offset);
-			begin = pensarLocation_range(fData,begin,offset);
-			fnCallback = pensarParser__readWordSlice(fData,begin);
-			offset += fnCallback.length;
-			continue;
-		}*/
 		// normal behavoir
 		struct PensarParserElement ppe = pensarParser__readNext(fData,begin);
 		offset = ppe.loc.endIdx;
@@ -128,6 +120,7 @@ static struct PensarParserLine pensarParser__readList(PensarFileData *fData,Pens
 		ppeList[length] = ppe;
 		length++;
 	}
+	if(readChar == '\n')offset++;
 	pensarSlice_free(fnName    ,.doDec=-1);
 	pensarSlice_free(fnCallback,.doDec=-1);
 	return (struct PensarParserLine){
@@ -195,6 +188,75 @@ ssize_t pensarParser_free_(PensarParser *pars,struct Pensar_free_set settings){
 	pensar_freeFileData(pars->fileData,.doDec = 1);
 	free(pars);
 	return 0;
+}
+
+struct PensarParserLine *pensarParser_ruleByName(struct PensarParser *pars,PensarSlice name){
+	if(pars == NULL)return NULL;
+	if(pars->lines == NULL)return NULL;
+	for(size_t idx = 0;idx < pars->length;idx++){
+		if(!pensarSlice_equals(pars->lines[idx].fnName,name))
+			continue;
+		return &(pars->lines[idx]);
+	}
+	return NULL;
+}
+
+static void pensarParser__printElement(struct PensarParserElement *ppe,struct Pensar_print_set settings){
+	FILE *fout = settings.outFile;
+	fprintf(fout,"%*.s",settings.indent,"");
+	settings.indent = 0;
+
+	if(ppe->regex){
+		pensarRegex_print_(ppe->regex,settings);
+	}
+	if(ppe->rule.data){
+		pensarSlice_print_(ppe->rule,settings);
+	}
+	fprintf(fout,".%ld",ppe->flags);
+
+	if(!settings.noNewline){
+		fprintf(fout,"\n");
+	}
+}
+static void pensarParser__printLine(struct PensarParserLine *ppl,struct Pensar_print_set settings){
+	FILE *fout = settings.outFile;
+	fprintf(fout,"%*.s",settings.indent,"");
+
+	pensarSlice_print(ppl->fnName,.noNewline=1,.outFile=fout);
+	fprintf(fout," (%ld) -> ",ppl->length);
+	pensarSlice_print(ppl->callback,.noNewline=1,.outFile=fout);
+	settings.indent = 1;
+	for(size_t elmIdx = 0;elmIdx < ppl->length;elmIdx++){
+		pensarParser__printElement(&(ppl->rules[elmIdx]),settings);
+	}
+
+	if(!settings.noNewline){
+		fprintf(fout,"\n");
+	}
+}
+void pensarParser_print_(struct PensarParser *pars,struct Pensar_print_set settings){
+	if(settings.outFile == NULL)
+		settings.outFile = stdout;
+	FILE *fout = settings.outFile;
+
+	fprintf(fout,"%*.s",settings.indent,"");
+
+	fprintf(fout,"(r:%ld,fd:%ld,len:%ld):",
+			pars->refCount,
+			pars->fileData->length,
+			pars->length);
+	struct Pensar_print_set newPrint = settings;
+	newPrint.indent += 2;
+	newPrint.noNewline = 1;
+	for(size_t lineIdx = 0;lineIdx < pars->length;lineIdx++){
+		putc('\n',fout);
+		pensarParser__printLine(&(pars->lines[lineIdx]),newPrint);
+	}
+
+
+	if(!settings.noNewline){
+		fprintf(fout,"\n");
+	}
 }
 
 #endif

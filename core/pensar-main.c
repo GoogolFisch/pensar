@@ -106,12 +106,23 @@ void pensarSlice_print_(PensarSlice slice,struct Pensar_print_set settings){
 	if(settings.outFile == NULL)fout = stdout;
 	fprintf(fout,"%*.s",settings.indent,"");
 	if(slice.data == NULL){
-	fprintf(fout,"(NULL)");
+		fprintf(fout,"(NULL)");
 	}else{
-	fprintf(fout,"%.*s",(int)(slice.length),&(slice.data->data[slice.offset]));
+		fprintf(fout,"%.*s",(int)(slice.length),&(slice.data->data[slice.offset]));
 	}
 
 	if(!settings.noNewline){
 		fprintf(fout,"\n");
 	}
+}
+char pensarSlice_equals(PensarSlice slice,PensarSlice compear){
+	if(slice.length != compear.length)
+		return 0;
+	char *baseStr = &(slice  .data->data[slice  .offset]);
+	char *compStr = &(compear.data->data[compear.offset]);
+	for(size_t iterate = 0;iterate < slice.length;iterate++){
+		if(baseStr[iterate] != compStr[iterate])
+			return 0;
+	}
+	return 1;
 }

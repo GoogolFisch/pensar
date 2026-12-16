@@ -77,6 +77,7 @@ void pensarSlice_print_(PensarSlice node,struct Pensar_print_set settings);
 ssize_t pensarSlice_free_(PensarSlice node,struct Pensar_free_set settings);
 #define pensarSlice_free(node,...) pensarSlice_free_(node,(struct Pensar_free_set){__VA_ARGS__})
 
+char pensarSlice_equals(PensarSlice slice,PensarSlice compear);
 // -parser
 
 struct PensarP_ff_set{

@@ -19,13 +19,16 @@ struct PensarRegex{
 	ssize_t refCount;
 	PensarLocation loc;
 
-	int32_t ruleLength;
+	size_t ruleLength;
 	struct PensarRegexElement *rule;
 };
 
 struct PensarRegex *pensarRegex_fromFileData(PensarFileData *fData,PensarLocation begin);
 void pensarRegex_free(struct PensarRegex *regex);
 PensarNode *pensarRegex_parseRegex(struct PensarRegex *regex,PensarFileData *fData,PensarLocation begin);
+void pensarRegex_print_(struct PensarRegex *regex,struct Pensar_print_set settings);
+char pensarRegex_equals(struct PensarRegex *base,struct PensarRegex *compear);
+
 
 
 //pensar-parser
@@ -57,5 +60,46 @@ struct PensarParser{
 	size_t length;
 	struct PensarParserLine *lines;
 };
+
+void pensarParser_print_(struct PensarParser *pars,struct Pensar_print_set settings);
+#define pensarParser_print(pars,...) pensarParser_print_(pars,(struct Pensar_print_set){__VA_ARGS__})
+
+struct PensarParserLine *pensarParser_ruleByName(struct PensarParser *pars,PensarSlice name);
+
+
+// pensar-table
+struct PensarTableRule{
+	struct PensarParserLine *ref;
+	size_t position;
+};
+struct PensarTableEntry{
+	size_t length;
+	struct PensarTableRule *rules;
+};
+struct PensarTable{
+	ssize_t refCount;
+	size_t length,capacity;
+	struct PensarTableEntry *list;
+};
+
+struct ParserActionElement{
+	PensarSlice name;
+	ssize_t shiftRule;
+};
+struct PensarActionRow{
+	size_t length;
+	struct ParserActionElement *lookup;
+
+};
+struct PensarAction{
+	size_t length;
+	struct PensarActionRow *rules;
+};
+PensarSlice pensarTableR_getCurrent(struct PensarTableRule *ptr);
+struct PensarTableRule pensarTableR_consume(struct PensarTableRule *ptr,PensarSlice next);
+char pensarTableR_equals(struct PensarTableRule *ptr,struct PensarTableRule *comp);
+void pensarTableE_next(struct PensarParser *pars,struct PensarTableEntry *pte,
+		/*OUTPUT*/ struct PensarTable *penTab);
+struct PensarTable *pensarTable_deriveAll(struct PensarParser *pars);
 
 #endif
