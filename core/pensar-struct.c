@@ -68,11 +68,26 @@ struct PensarParserLine *pensarParser_ruleByName(struct PensarParser *pars,Pensa
 
 
 // pensar-table
+struct PensarActionElement{
+	// NULL to reduction
+	// length=0 to regex.
+	PensarSlice name;
+	ssize_t shiftRule;
+};
+struct PensarActionRow{
+	size_t length;
+	size_t capacity;
+	struct PensarActionElement *lookup;
+};
+
 struct PensarTableRule{
 	struct PensarParserLine *ref;
 	size_t position;
 };
 struct PensarTableEntry{
+	struct PensarActionElement fromAction;
+	struct PensarActionRow actions;
+
 	size_t length;
 	struct PensarTableRule *rules;
 };
@@ -81,25 +96,15 @@ struct PensarTable{
 	size_t length,capacity;
 	struct PensarTableEntry *list;
 };
-
-struct ParserActionElement{
-	PensarSlice name;
-	ssize_t shiftRule;
-};
-struct PensarActionRow{
-	size_t length;
-	struct ParserActionElement *lookup;
-
-};
-struct PensarAction{
-	size_t length;
-	struct PensarActionRow *rules;
-};
 PensarSlice pensarTableR_getCurrent(struct PensarTableRule *ptr);
 struct PensarTableRule pensarTableR_consume(struct PensarTableRule *ptr,PensarSlice next);
 char pensarTableR_equals(struct PensarTableRule *ptr,struct PensarTableRule *comp);
 void pensarTableE_next(struct PensarParser *pars,struct PensarTableEntry *pte,
+		size_t currentIndex,
 		/*OUTPUT*/ struct PensarTable *penTab);
 struct PensarTable *pensarTable_deriveAll(struct PensarParser *pars);
+
+ssize_t pensarTable_free_(struct PensarTable *tab,struct Pensar_free_set settings);
+#define pensarTable_free(tab,...) pensarTable_free_(tab,(struct Pensar_free_set){__VA_ARGS__})
 
 #endif

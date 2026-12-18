@@ -212,6 +212,24 @@ void pensarRegex_print_(struct PensarRegex *regex,struct Pensar_print_set settin
 	FILE *fout = settings.outFile;
 	fprintf(fout,"%*.s",settings.indent,"");
 
+	char wasOn;
+	for(size_t over = 0;over < regex->ruleLength;over++){
+		fprintf(fout,"[");
+		wasOn = 0;
+		struct PensarRegexElement *pre = &(regex->rule[over]);
+		for(int charOver = 0;charOver < 256;charOver++){
+			if(pre->accepts[charOver] && !wasOn){
+				wasOn = 1;
+				fprintf(fout,"%02x-",charOver);
+			}
+			if(!pre->accepts[charOver] && wasOn){
+				wasOn = 0;
+				fprintf(fout,"%02x",charOver - 1);
+			}
+		}
+		if(wasOn){fprintf(fout,"%02x",255); }
+		fprintf(fout,"]");
+	}
 	fprintf(fout,"%ld",regex->ruleLength);
 
 	if(!settings.noNewline){

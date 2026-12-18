@@ -119,6 +119,9 @@ static struct PensarParserLine pensarParser__readList(PensarFileData *fData,Pens
 		}
 		ppeList[length] = ppe;
 		length++;
+		pensarSlice_free(ppe.rule,.doDec=-1);
+		if(ppe.regex)
+			ppe.regex->refCount++;
 	}
 	if(readChar == '\n')offset++;
 	pensarSlice_free(fnName    ,.doDec=-1);
@@ -183,6 +186,7 @@ ssize_t pensarParser_free_(PensarParser *pars,struct Pensar_free_set settings){
 			pensarSlice_free(ppe.rule,.doDec=1);
 			pensarRegex_free(ppe.regex);
 		}
+		free(ppl.rules);
 	}
 	free(pars->lines);
 	pensar_freeFileData(pars->fileData,.doDec = 1);

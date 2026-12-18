@@ -15,9 +15,13 @@ int main(int argc,char **argv){
 	argv = argv;
 	//
 	PensarFileData* parseData = pensar_getFileData("_ = S -> print\nS = /a/ S /b/\nS =",.useRaw = 1);
+	pensar_freeFileData(parseData,.doDec=-1);
 	PensarParser *pp = pensarParser_fromFile(parseData);
 	//
 	struct PensarTable *table = pensarTable_deriveAll(pp);
+	pensarParser_free(pp,.doDec=-1);
+	pensarTable_free(table,.doDec=-1);
+	///
 	if(argc > 1){
 		printf("%ld\n",table->length);
 		for(size_t over = 0;over < table->length;over++){
@@ -26,8 +30,9 @@ int main(int argc,char **argv){
 		
 	}
 	//
-	pensarParser_free(pp);
-	pensar_freeFileData(parseData);
+	pensarParser_free(pp,.doDec=1);
+	pensarTable_free(table,.doDec=1);
+	pensar_freeFileData(parseData,.doDec = 1);
 	//
 	return 0;
 }

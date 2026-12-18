@@ -89,7 +89,7 @@ int32_t main(int32_t argc,char **argv){
 		//strings_append_many(&flags,"-g",
 		//      "-fsanitize=address,unreachable,undefined",
 		//      "-Wall","-Wextra",NULL);
-		strings_append_many(&flags,"-g","-Wall","-Wextra",NULL);
+		strings_append_many(&flags,"-g","-Wall","-Wextra","-fsanitize=address",NULL);
 	}
 	if(isTestingMode){
 		bmain_run_tests(argc,argv,&flags,&t);

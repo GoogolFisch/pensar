@@ -53,12 +53,33 @@ char pensarTableE_equals(struct PensarTableEntry *base,struct PensarTableEntry *
 	}
 	return 1;
 }
-char pensarTableE_findInsideEntry(struct PensarTableEntry *baseList,
-		size_t length,
+static void pensarAction_appendRule(struct PensarActionRow *par,PensarSlice action,ssize_t shift){
+	if(par->length >= par->capacity){
+		if(par->capacity == 0)par->capacity = 4;
+		par->capacity *= 2;
+		par->lookup = realloc(par->lookup,sizeof(struct PensarActionElement) * par->capacity);
+	}
+	par->lookup[par->length] = (struct PensarActionElement){
+		.name = action,
+		.shiftRule = shift,
+	};
+	par->length++;
+	
+}
+char pensarTableE_findInsideEntry(struct PensarTable *baseList,
 		struct PensarTableEntry *other){
-	for(size_t over = 0;over < length;over++){
-		if(pensarTableE_equals(&(baseList[over]),other))
+	for(size_t over = 0;over < baseList->length;over++){
+		if(pensarTableE_equals(&(baseList->list[over]),other)){
+			// shift to is `over`
+			// org state is in other.fromAction.shift
+			// org variable is in other.fromAction.name
+			size_t fromIndex = other->fromAction.shiftRule;
+			pensarAction_appendRule(
+					&(baseList->list[fromIndex].actions),
+					other->fromAction.name,
+					over);
 			return 1;
+		}
 	}
 	return 0;
 }
@@ -131,6 +152,7 @@ char pensarTableSlice__equals(PensarSlice base,PensarSlice compear){
 	return pensarRegex_equals(baseReg,compReg);
 }
 void pensarTableE_next(struct PensarParser *pars,struct PensarTableEntry *pte,
+		size_t currentIndex,
 		/*OUTPUT*/ struct PensarTable *penTab){
 	PensarSlice *checkList = malloc(sizeof(PensarSlice) * pte->length);
 	size_t lenCheck  = 0;
@@ -150,6 +172,10 @@ void pensarTableE_next(struct PensarParser *pars,struct PensarTableEntry *pte,
 		checkList[lenCheck] = ruleName;
 		lenCheck++;
 		struct PensarTableEntry newTable = pensarTableE__newRuleList(pars,pte,ruleName);
+		newTable.fromAction = (struct PensarActionElement){
+			.name = ruleName,
+			.shiftRule = currentIndex,
+		};
 		// Now make the change!
 		if(penTab->length >= penTab->capacity){
 			penTab->capacity *= 2;
@@ -196,7 +222,7 @@ struct PensarTable *pensarTable_deriveAll(struct PensarParser *pars){
 		buffer.length--;
 		struct PensarTableEntry newRule = buffer.list[buffer.length];
 		// check for duplicate
-		if(pensarTableE_findInsideEntry(penTab->list,penTab->length,&newRule)){
+		if(pensarTableE_findInsideEntry(penTab,&newRule)){
 			// free the newRule.
 			//pensarTableR_freeList(newRule.rules,newRule.length);
 			free(newRule.rules);
@@ -207,14 +233,41 @@ struct PensarTable *pensarTable_deriveAll(struct PensarParser *pars){
 			size_t newSize = sizeof(struct PensarTableEntry) * penTab->capacity;
 			penTab->list = realloc(penTab->list,newSize);
 		}
+		// find new lists
+		pensarTableE_next(pars,&newRule,penTab->length,&buffer);
 		penTab->list[penTab->length] = newRule;
 		penTab->length++;
-		// find new lists
-		pensarTableE_next(pars,&newRule,&buffer);
 	}
 
 	free(buffer.list);
 	return penTab;
+}
+
+ssize_t pensarTable_free_(struct PensarTable *tab,struct Pensar_free_set settings){
+	if(tab == NULL)return 0;
+	if(settings.doDec){
+		tab->refCount -= settings.doDec;
+	}
+	if(settings.forceFree){
+		tab->refCount = 0;
+	}
+	if(tab->refCount > 0)
+		return tab->refCount;
+	for(size_t over = 0;over < tab->length;over++){
+		struct PensarActionRow *atr = &(tab->list[over].actions);
+		for(size_t oSub = 0;oSub < atr->length;oSub++){
+			PensarSlice ps = atr->lookup[oSub].name;
+			if(ps.length == 0){
+				//pensarRegex_free(ps.data);
+			}else{
+				pensarSlice_free(ps,.doDec=1);
+			}
+		}
+		free(atr->lookup);
+	}
+	free(tab->list);
+	free(tab);
+	return 0;
 }
 
 
