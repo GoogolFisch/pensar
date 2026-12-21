@@ -2,6 +2,10 @@
 #define PENSAR_TABLE_C_
 
 
+static void pensarAction_appendRule(struct PensarActionRow *par,PensarSlice action,ssize_t shift);
+
+
+
 PensarSlice pensarTableR_getCurrent(struct PensarTableRule *ptr){
 	if(ptr      == NULL)return (PensarSlice){0};
 	if(ptr->ref == NULL)return (PensarSlice){0};
@@ -64,7 +68,6 @@ static void pensarAction_appendRule(struct PensarActionRow *par,PensarSlice acti
 		.shiftRule = shift,
 	};
 	par->length++;
-	
 }
 char pensarTableE_findInsideEntry(struct PensarTable *baseList,
 		struct PensarTableEntry *other){
@@ -151,14 +154,32 @@ char pensarTableSlice__equals(PensarSlice base,PensarSlice compear){
 	struct PensarRegex *compReg = (void*)(compear.data);
 	return pensarRegex_equals(baseReg,compReg);
 }
+static size_t pensarActionE__findOfRule(struct PensarParser *pars,struct PensarTableRule *penRule){
+	size_t parsRule = 0;
+	PensarLocation la,lb;
+	for(parsRule = 0;parsRule < pars->length;parsRule++){
+		la = pars->lines[parsRule].loc;
+		lb = penRule->ref->loc;
+		if(la.idx != lb.idx)continue;
+		if(la.endIdx != lb.endIdx)continue;
+		break;
+	}
+	return parsRule;
+}
 void pensarTableE_next(struct PensarParser *pars,struct PensarTableEntry *pte,
 		size_t currentIndex,
 		/*OUTPUT*/ struct PensarTable *penTab){
 	PensarSlice *checkList = malloc(sizeof(PensarSlice) * pte->length);
 	size_t lenCheck  = 0;
 	for(size_t over = 0;over < pte->length;over++){
-		PensarSlice ruleName = pensarTableR_getCurrent(&(pte->rules[over]));
-		if(ruleName.data == NULL)continue;
+		struct PensarTableRule *penRule = &(pte->rules[over]);
+		PensarSlice ruleName = pensarTableR_getCurrent(penRule);
+		if(ruleName.data == NULL){
+			pensarAction_appendRule(&(pte->actions),
+					(PensarSlice){.data=NULL,.length=0,.offset=0},
+					pensarActionE__findOfRule(pars,penRule));
+			continue;
+		}
 		char wasInside = 0;
 		for(size_t checker = 0;checker < lenCheck;checker++){
 			if(pensarTableSlice__equals(ruleName,checkList[checker])){
