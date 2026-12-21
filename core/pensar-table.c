@@ -205,8 +205,8 @@ struct PensarTable *pensarTable_deriveAll(struct PensarParser *pars){
 	initial[0] = (struct PensarTableRule){
 		.ref = pensarParser_ruleByName(pars,(PensarSlice){.data = fd,.offset =0,.length =1}),
 		.position = 0,
-
 	};
+	pensar_freeFileData(fd,.doDec=1);
 	initialLen++;
 
 	struct PensarTable *penTab = malloc(sizeof(struct PensarTable));
@@ -254,7 +254,8 @@ ssize_t pensarTable_free_(struct PensarTable *tab,struct Pensar_free_set setting
 	if(tab->refCount > 0)
 		return tab->refCount;
 	for(size_t over = 0;over < tab->length;over++){
-		struct PensarActionRow *atr = &(tab->list[over].actions);
+		struct PensarTableEntry *pte = &(tab->list[over]);
+		struct PensarActionRow *atr = &(pte->actions);
 		for(size_t oSub = 0;oSub < atr->length;oSub++){
 			PensarSlice ps = atr->lookup[oSub].name;
 			if(ps.length == 0){
@@ -264,6 +265,7 @@ ssize_t pensarTable_free_(struct PensarTable *tab,struct Pensar_free_set setting
 			}
 		}
 		free(atr->lookup);
+		free(pte->rules);
 	}
 	free(tab->list);
 	free(tab);
