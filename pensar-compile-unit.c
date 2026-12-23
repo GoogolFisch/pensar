@@ -4,3 +4,4 @@
 #include"./core/pensar-regex.c"
 #include"./core/pensar-node.c"
 #include"./core/pensar-table.c"
+#include"./core/pensar-execute.c"

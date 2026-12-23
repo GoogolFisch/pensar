@@ -111,11 +111,13 @@ ssize_t pensarTable_free_(struct PensarTable *tab,struct Pensar_free_set setting
 //pensar-execute
 struct PensarExecutePlace{
 	PensarNode *pn;
-	ssize_t reduce;
+	ssize_t reduction;
+	size_t  rule;
 };
 struct PensarExecute{
 	size_t length,capacity;
 	struct PensarExecutePlace *list;
 };
+PensarNode *pensarExecute_parseData(struct PensarTable *table,PensarFileData *pfd,void *funcTable);
 
 #endif
