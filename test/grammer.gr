@@ -1,16 +1,16 @@
 
 // Definition of words
-rSpace     = /[\s\t]*/
-rWord      = /[0-9A-Za-z_]+/
-rComment   = /\/\/[^\n]*/
-rAssign    = /\=/
-rReg       = /[^\n]+/
-rNewLine   = /\n/
+rSpace            = /[\s\t]*/
+rWord    #Keyword = /[0-9A-Za-z_]+/
+rComment #Comment = /\/\/[^\n]*/
+rAssign           = /\=/
+rReg              = /[^\n]+/
+rNewLine          = /\n/
 
-rUnFold    = /\*/
-rHide      = /\./
-rRaw       = /\@/
-rCopy      = /\#/
+rUnFold           = /\*/
+rHide             = /\./
+rRaw              = /\@/
+rCopy             = /\#/
 // Note easy definition of
 // all symbols have to be escaped
 // \w Word so [A-Za-z0-9_]

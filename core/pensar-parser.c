@@ -72,6 +72,17 @@ static struct PensarParserLine pensarParser__lineSkip(PensarFileData *fData,Pens
 		.loc = pensarLocation_range(fData,loc,offset),
 	};
 }
+static int pensarParser__setGroupName(PensarFileData *fData,
+		/*OUTPUT*/ PensarLocation *begin,
+		/*OUTPUT*/ size_t *offset,
+		/*OUTPUT*/ PensarSlice *groupName){
+	char readChar = pensarFileData_getAt(fData,*offset);
+	if(readChar != '#')return 0;
+	(*groupName) = pensarParser__readWordSlice(fData,*begin);
+	(*offset)    += groupName->length;
+	return 1;
+
+}
 // 0 as False
 static int pensarParser__lineSetCallback(PensarFileData *fData,
 		/*OUTPUT*/ PensarLocation *begin,
@@ -99,6 +110,7 @@ static struct PensarParserLine pensarParser__readList(PensarFileData *fData,Pens
 	PensarLocation begin = pensarLocation_range(fData,loc,offset);
 	PensarSlice fnName   = pensarParser__readWordSlice(fData,begin);
 	PensarSlice fnCallback = {0};
+	PensarSlice groupName  = {0};
 	offset = fnName.length + fnName.offset;
 	struct PensarParserElement *ppeList = malloc(sizeof(struct PensarParserElement) * capacity);
 	while(1){
@@ -108,6 +120,8 @@ static struct PensarParserLine pensarParser__readList(PensarFileData *fData,Pens
 		if(offset >= fData->length || readChar == '\n'){break;}
 		// read function callback
 		if(pensarParser__lineSetCallback(fData,  &begin,&offset,&fnCallback))
+			continue;
+		if(pensarParser__setGroupName(fData, &begin,&offset,&groupName))
 			continue;
 		// normal behavoir
 		struct PensarParserElement ppe = pensarParser__readNext(fData,begin);
@@ -126,9 +140,11 @@ static struct PensarParserLine pensarParser__readList(PensarFileData *fData,Pens
 	if(readChar == '\n')offset++;
 	pensarSlice_free(fnName    ,.doDec=-1);
 	pensarSlice_free(fnCallback,.doDec=-1);
+	pensarSlice_free(groupName ,.doDec=-1);
 	return (struct PensarParserLine){
 		.loc      = pensarLocation_range(fData,loc,offset),
 		.fnName   = fnName,
+		.group    = groupName,
 		.callback = fnCallback,
 		.length   = length,
 		.rules    = ppeList,
