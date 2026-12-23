@@ -97,4 +97,7 @@ void pensarNode_print_(PensarNode *node,struct Pensar_print_set settings);
 ssize_t pensarNode_free_(PensarNode *node,struct Pensar_free_set settings);
 #define pensarNode_free(node,...) pensarNode_free_(node,(struct Pensar_free_set){__VA_ARGS__})
 
+//-execute
+PensarNode *pensarExecute_parseData(PensarFileData *pfd);
+
 #endif

@@ -50,6 +50,7 @@ struct PensarParserLine{
 	//ssize_t        refCount;
 	PensarLocation loc;
 	PensarSlice    fnName;
+	PensarSlice    group;
 	PensarSlice    callback;
 	size_t         length;
 	struct PensarParserElement *rules;
@@ -106,5 +107,15 @@ struct PensarTable *pensarTable_deriveAll(struct PensarParser *pars);
 
 ssize_t pensarTable_free_(struct PensarTable *tab,struct Pensar_free_set settings);
 #define pensarTable_free(tab,...) pensarTable_free_(tab,(struct Pensar_free_set){__VA_ARGS__})
+
+//pensar-execute
+struct PensarExecutePlace{
+	PensarNode *pn;
+	ssize_t reduce;
+};
+struct PensarExecute{
+	size_t length,capacity;
+	struct PensarExecutePlace *list;
+};
 
 #endif
