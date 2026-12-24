@@ -18,8 +18,8 @@ void pensarNode_print_(PensarNode *node,struct Pensar_print_set settings){
 	pensarSlice_print(node->ruleName,.noNewline=1);
 	fprintf(fout,",");
 	pensarLocation_print(node->loc,.outFile=fout,.noNewline=1);
-	for(size_t idx = 0;idx < node->children.length;idx++){
-		PensarNode *childList = node->children.data;
+	for(size_t idx = 0;idx < node->length;idx++){
+		PensarNode *childList = node->children;
 		fprintf(fout,"\n");
 		pensarNode_print(
 				&(childList[idx]),
@@ -44,8 +44,8 @@ ssize_t pensarNode_free_(PensarNode *node,struct Pensar_free_set settings){
 	if(node->refCount > 0)
 		return node->refCount;
 
-	for(size_t idx = 0;idx < node->children.length;idx++){
-		PensarNode *childList = node->children.data;
+	for(size_t idx = 0;idx < node->length;idx++){
+		PensarNode *childList = node->children;
 		pensarNode_free(&(childList[idx]),.doDec=1,.forceFree=settings.forceFree);
 	}
 	pensarSlice_free(node->ruleName);

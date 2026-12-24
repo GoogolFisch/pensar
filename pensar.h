@@ -9,7 +9,6 @@
 //#include<stdio.h>
 
 typedef size_t  PensarFlags;
-struct PensarArray{size_t length,capacity;void *data;};
 typedef struct PensarFileData{
 	ssize_t     refCount;
 	size_t      length;
@@ -32,10 +31,20 @@ typedef struct PensarNode{
 	ssize_t        refCount;
 	PensarFlags    flags;
 	PensarSlice    ruleName;
+	PensarSlice    groupName;
 	PensarLocation loc;
-	struct PensarArray children;
+	size_t         length;
+	struct PensarNode *children;
 }PensarNode;
 typedef struct PensarParser PensarParser;
+typedef struct PensarDictElement{
+	char *key;
+	void (*func)(PensarNode *node);
+}PensarDictElement;
+typedef struct PensarDict{
+	size_t length;
+	PensarDictElement *list;
+}PensarDict;
 
 typedef struct PensarError{
 }PensarError;
@@ -78,6 +87,7 @@ ssize_t pensarSlice_free_(PensarSlice node,struct Pensar_free_set settings);
 #define pensarSlice_free(node,...) pensarSlice_free_(node,(struct Pensar_free_set){__VA_ARGS__})
 
 char pensarSlice_equals(PensarSlice slice,PensarSlice compear);
+char pensarSlice_equalsCstr(char *string,PensarSlice compear);
 // -parser
 
 struct PensarP_ff_set{
@@ -90,6 +100,8 @@ PensarParser *pensarParser_fromFile_(PensarFileData *fData,struct PensarP_ff_set
 ssize_t pensarParser_free_(PensarParser *pars,struct Pensar_free_set settings);
 #define pensarParser_free(pars,...) pensarParser_free_(pars,(struct Pensar_free_set){__VA_ARGS__})
 
+void pensarParser_populate(PensarParser *pars);
+
 // -node
 void pensarNode_print_(PensarNode *node,struct Pensar_print_set settings);
 #define pensarNode_print(node,...) pensarNode_print_(node,(struct Pensar_print_set){__VA_ARGS__})
@@ -98,5 +110,8 @@ ssize_t pensarNode_free_(PensarNode *node,struct Pensar_free_set settings);
 #define pensarNode_free(node,...) pensarNode_free_(node,(struct Pensar_free_set){__VA_ARGS__})
 
 //-execute // will change?
+PensarNode *pensarExecute_parseData(PensarParser *parso,
+		PensarFileData *pfd,
+		PensarDict funcTable);
 
 #endif

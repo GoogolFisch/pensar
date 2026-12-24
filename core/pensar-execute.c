@@ -62,21 +62,86 @@ static struct PensarExecutePlace pensarExecute__parseRegex(
 	return (struct PensarExecutePlace){0};
 }
 
+static void pensarExecute__findReduction(struct PensarExecute *check){
+	for(size_t index = check->length - 1;index > 0;index--){
+		if(check->list[index].reduction != -1)break;
+		pensarNode_free(check->list[index].pn);
+		check->length = index;
+	}
+}
 static struct PensarExecutePlace pensarExecute__goReduction(
+		struct PensarParser *parso,
+		struct PensarExecute *check,
+		PensarDict funcTable){
+	// TODO
+	size_t currentRule = check->list[check->length - 1].rule;
+	struct PensarParserLine *line = &(parso->lines[currentRule]);
+
+	PensarNode *pn = malloc(sizeof(PensarNode));
+	PensarNode *lower = malloc(sizeof(PensarNode) * line->length);
+
+	ssize_t rightBound = check->length;
+	for(ssize_t index = line->length - 1;index >= 0;index--){
+		do{
+			rightBound--;
+		}while(rightBound >= 0 && check->list[rightBound].reduction == -1);
+		if(rightBound < 0)break;
+		PensarNode *moveNode = check->list[rightBound].pn;
+		if(rightBound < 0)*(int*)NULL = 0;
+		lower[index] = *moveNode;
+		moveNode->refCount++;
+	}
+	if(rightBound < 0){
+		free(pn);
+		free(lower);
+		return (struct PensarExecutePlace){0};
+	}
+
+	pn->children = pn;
+	pn->length = line->length;
+	pn->refCount = 0;
+	pn->loc = pensarLocation_merge(lower[0].loc,lower[line->length - 1].loc);
+	pn->ruleName = line->fnName;
+	pn->groupName = line->group;
+
+
+	pensarSlice_free(pn->ruleName,.doDec=-1);
+	pensarSlice_free(pn->groupName,.doDec=-1);
+	// do the callback:
+	for(size_t over = 0;over < funcTable.length;over++){
+		if(!pensarSlice_equalsCstr(funcTable.list[over].key,line->callback))
+			continue;
+		(funcTable.list[over].func)(pn);
+	}
+	return (struct PensarExecutePlace){.pn = pn};
+}
+static size_t pensarExecute__afterReduction(
 		struct PensarTable *table,
 		struct PensarExecute *check,
-		void *funcTable){
-	// TODO
-	return (struct PensarExecutePlace){0};
+		struct PensarExecutePlace node){
+	size_t currentRule = check->list[check->length - 1].rule;
+	struct PensarActionRow *row = &(table->list[currentRule].actions);
+	for(size_t over = 0;over < row->length;over++){
+		struct PensarActionElement *pae = &(row->lookup[over]);
+		if(pensarSlice_equals(node.pn->ruleName,pae->name)){
+			return pae->shiftRule;
+		}
+	}
+	*(int*)NULL = 0;
+	return (size_t)(-1);
 }
 
-PensarNode *pensarExecute_parseData(struct PensarTable *table,PensarFileData *pfd,void *funcTable){
+PensarNode *pensarExecute_parseData(struct PensarParser *parso,
+		PensarFileData *pfd,
+		PensarDict funcTable){
+	struct PensarTable *table = parso->table;
 	// step 1: initialize
 	PensarLocation loc = {.endCol=1,.endRow=1};
 
 	struct PensarExecute check = {.capacity = 256};
 	check.list = malloc(sizeof(struct PensarExecutePlace) * check.capacity);
 	check.list[0] = (struct PensarExecutePlace){.rule = 0,.reduction = -1,.pn=NULL};
+	check.length = 1;
 
 
 	// repeat:
@@ -91,15 +156,17 @@ PensarNode *pensarExecute_parseData(struct PensarTable *table,PensarFileData *pf
 			continue;
 		}
 		// - goback to last reduction. (if no found, error out)
+		pensarExecute__findReduction(&check);
 		// - performe reduction
-		node = pensarExecute__goReduction(table,&check,funcTable);
+		node = pensarExecute__goReduction(parso,&check,funcTable);
 		if(check.length == 0){
 			free(check.list);
 			return node.pn;
 		}
 		if(node.pn == NULL)break;
 		// - based on reduction and prev rule jump (if no rule found, it terminated)
-		// TODO
+		node.rule = pensarExecute__afterReduction(table,&check,node);
+		pensarExecute__appendNode(&check,node);
 		break;
 	}
 	free(check.list);

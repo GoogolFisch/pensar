@@ -83,6 +83,17 @@ PensarLocation pensarLocation_range(PensarFileData *fData,PensarLocation loc,siz
 	}
 	return counting;
 }
+PensarLocation pensarLocation_merge(PensarLocation lower,PensarLocation upper){
+	return (PensarLocation){
+		.idx = lower.idx,
+		.col = lower.col,
+		.row = lower.row,
+		.endIdx = upper.endIdx,
+		.endCol = upper.endCol,
+		.endRow = upper.endRow,
+	};
+}
+
 
 void pensarLocation_print_(PensarLocation loc,struct Pensar_print_set settings){
 	FILE *fout = settings.outFile;
@@ -114,6 +125,18 @@ void pensarSlice_print_(PensarSlice slice,struct Pensar_print_set settings){
 	if(!settings.noNewline){
 		fprintf(fout,"\n");
 	}
+}
+char pensarSlice_equalsCstr(char *string,PensarSlice compear){
+	char *baseStr = string;
+	char *compStr = &(compear.data->data[compear.offset]);
+	for(size_t iterate = 0;iterate < compear.length;iterate++){
+		if(baseStr[iterate] == 0)
+			return 0;
+		if(baseStr[iterate] != compStr[iterate])
+			return 0;
+	}
+	return string[compear.length] == 0;
+	//return 1;
 }
 char pensarSlice_equals(PensarSlice slice,PensarSlice compear){
 	if(slice.length != compear.length)

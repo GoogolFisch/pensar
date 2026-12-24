@@ -174,6 +174,7 @@ PensarParser *pensarParser_fromFile_(PensarFileData *fData,struct PensarP_ff_set
 	// ending
 	PensarParser *pp = malloc(sizeof(PensarParser));
 	pp->refCount = 0;
+	pp->table    = NULL;
 	pp->fileData = fData;
 	pp->length   = length;
 	pp->lines    = ppList;
@@ -204,6 +205,7 @@ ssize_t pensarParser_free_(PensarParser *pars,struct Pensar_free_set settings){
 		}
 		free(ppl.rules);
 	}
+	pensarTable_free(pars->table,.doDec = 1);
 	free(pars->lines);
 	pensar_freeFileData(pars->fileData,.doDec = 1);
 	free(pars);
@@ -277,6 +279,10 @@ void pensarParser_print_(struct PensarParser *pars,struct Pensar_print_set setti
 	if(!settings.noNewline){
 		fprintf(fout,"\n");
 	}
+}
+void pensarParser_populate(PensarParser *pars){
+	pars->table = pensarTable_deriveAll(pars);
+	pensarTable_free(pars->table,.doDec = -1);
 }
 
 #endif

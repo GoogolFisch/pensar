@@ -200,9 +200,8 @@ pensarRegexParse_NextRule:
 	node->flags    = 0;
 	node->ruleName = (PensarSlice){0};
 	node->loc      = pensarLocation_range(fData,begin,offset);
-	node->children.length   = 0;
-	node->children.capacity = 0;
-	node->children.data     = NULL;
+	node->length   = 0;
+	node->children = NULL;
 	return node;
 }
 

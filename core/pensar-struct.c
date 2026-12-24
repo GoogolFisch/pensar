@@ -8,8 +8,10 @@
 // pensar-main
 char pensarFileData_getAt(PensarFileData *fData,size_t offset);
 PensarLocation pensarLocation_range(PensarFileData *fData,PensarLocation loc,size_t offset);
+PensarLocation pensarLocation_merge(PensarLocation lower,PensarLocation upper);
 
 
+struct PensarTable;
 // pensar-regex
 struct PensarRegexElement{
 	char accepts[256];
@@ -60,6 +62,7 @@ struct PensarParser{
 	PensarFileData *fileData;
 	size_t length;
 	struct PensarParserLine *lines;
+	struct PensarTable *table;
 };
 
 void pensarParser_print_(struct PensarParser *pars,struct Pensar_print_set settings);
@@ -118,6 +121,5 @@ struct PensarExecute{
 	size_t length,capacity;
 	struct PensarExecutePlace *list;
 };
-PensarNode *pensarExecute_parseData(struct PensarTable *table,PensarFileData *pfd,void *funcTable);
 
 #endif
