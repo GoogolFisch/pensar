@@ -71,18 +71,24 @@ static void pensarAction_appendRule(struct PensarActionRow *par,PensarSlice acti
 }
 char pensarTableE_findInsideEntry(struct PensarTable *baseList,
 		struct PensarTableEntry *other){
+	size_t fromIndex = other->fromAction.shiftRule;
 	for(size_t over = 0;over < baseList->length;over++){
 		if(pensarTableE_equals(&(baseList->list[over]),other)){
 			// shift to is `over`
 			// org state is in other.fromAction.shift
 			// org variable is in other.fromAction.name
-			size_t fromIndex = other->fromAction.shiftRule;
 			pensarAction_appendRule(
 					&(baseList->list[fromIndex].actions),
 					other->fromAction.name,
 					over);
 			return 1;
 		}
+	}
+	if(other->fromAction.name.data != NULL){
+		pensarAction_appendRule(
+				&(baseList->list[fromIndex].actions),
+				other->fromAction.name,
+				baseList->length);
 	}
 	return 0;
 }

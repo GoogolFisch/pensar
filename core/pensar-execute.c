@@ -11,6 +11,7 @@ static void pensarExecute__appendNode(struct PensarExecute *check,struct PensarE
 		check->list = realloc(check->list,size);
 	}
 	check->list[check->length] = pep;
+	check->length++;
 }
 static int pensarExecute__appendReduction(struct PensarTable *table,struct PensarExecute *check){
 	if(table->length    <= 0)*(int*)NULL = 0;
@@ -84,7 +85,7 @@ static struct PensarExecutePlace pensarExecute__goReduction(
 	for(ssize_t index = line->length - 1;index >= 0;index--){
 		do{
 			rightBound--;
-		}while(rightBound >= 0 && check->list[rightBound].reduction == -1);
+		}while(rightBound >= 0 && check->list[rightBound].reduction != -1);
 		if(rightBound < 0)break;
 		PensarNode *moveNode = check->list[rightBound].pn;
 		if(rightBound < 0)*(int*)NULL = 0;

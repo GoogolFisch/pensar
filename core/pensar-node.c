@@ -48,7 +48,8 @@ ssize_t pensarNode_free_(PensarNode *node,struct Pensar_free_set settings){
 		PensarNode *childList = node->children;
 		pensarNode_free(&(childList[idx]),.doDec=1,.forceFree=settings.forceFree);
 	}
-	pensarSlice_free(node->ruleName);
+	pensarSlice_free(node->ruleName,.doDec=1);
+	pensarSlice_free(node->groupName,.doDec=1);
 	free(node);
 	return 0;
 }

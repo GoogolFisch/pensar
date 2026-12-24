@@ -22,23 +22,25 @@ rCopy             = /\#/
 
 
 // Morphing definition
-_        = Start
-Start    = Expr rNewLine. Start*
-Start    = rNewLine. Start*
-Start    = Expr
-Expr     =
-Expr     = rWord rSpace. rAssign. rSpace. ExprList Endings rSpace.
-Expr     = rComment.
-ExprList =
-ExprList = Eval rSpace. Mods  rSpace. ExprList*
-Eval     = rWord
-Eval     = Regex
-Regex    = /\//.     Regs /\//.
-Regs     = \//\/./   Regs
-Regs     = /[^\\\/]/ Regs
+_                = Start
+Start            = Expr rNewLine. Start*
+Start            = rNewLine. Start*
+Start            = Expr
+Expr             =
+Expr             = rWord rSpace. Group rSpace. rAssign. rSpace. ExprList Endings rSpace.
+Expr             = rComment.
+ExprList         =
+ExprList         = Eval rSpace. Mods  rSpace. ExprList*
+Eval             = rWord
+Eval             = Regex
+Regex   #Number  = /\//.     Regs /\//.
+Regs             = /\\./     Regs
+Regs             = /[^\\\/]/ Regs
 
-Mods     = rUnFold
-Mods     = rHide
-Mods     = rRaw
-Mods     = rCopy
-Endings  = /\-\>/ rSpace. rWord
+Mods             = rUnFold
+Mods             = rHide
+Mods             = rRaw
+Mods             = rCopy
+Endings          = /\-\>/ rSpace. rWord
+Group    #String = /\#/.  rWord
+Group            =
