@@ -26,6 +26,8 @@ static int pensarExecute__appendReduction(struct PensarTable *table,struct Pensa
 		if(pae->name.data != NULL)
 			continue;
 		found++;
+		// DEBUG
+		printf("(18471cbc-e091-43bc-a9a9-fd84b6d29d86) %ld Reduction\n",pae->shiftRule);
 		pensarExecute__appendNode(check,
 				(struct PensarExecutePlace){
 				.pn = NULL,
@@ -147,11 +149,15 @@ PensarNode *pensarExecute_parseData(struct PensarParser *parso,
 
 	// repeat:
 	while(1){
+		//DEBUG
+		printf("(ee0cfdb5-ac79-4312-828c-7cb4cca49c82) -\n");
 		// - Find if reduction (if yes, note it)
 		pensarExecute__appendReduction(table,&check);
 		// - Find working regex rule
 		struct PensarExecutePlace node = pensarExecute__parseRegex(table,&check,pfd,loc);
 		if(node.pn){
+			printf("(13f11f96-7382-4430-b17a-f2601769591c)");
+			pensarNode_print(node.pn);
 			pensarExecute__appendNode(&check,node);
 			loc = node.pn->loc;
 			continue;

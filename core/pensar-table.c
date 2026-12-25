@@ -288,7 +288,7 @@ ssize_t pensarTable_free_(struct PensarTable *tab,struct Pensar_free_set setting
 			if(ps.length == 0){
 				//pensarRegex_free(ps.data);
 			}else{
-				pensarSlice_free(ps,.doDec=1);
+				//pensarSlice_free(ps,.doDec=1);
 			}
 		}
 		free(atr->lookup);

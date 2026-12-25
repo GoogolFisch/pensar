@@ -14,7 +14,8 @@ void print_pte(struct PensarTableEntry *pte){
 int main(int argc,char **argv){
 	argv = argv;
 	//
-	PensarFileData* parseData = pensar_getFileData("_ = S\nS = /a/ S /b/\nS =",.useRaw = 1);
+	//PensarFileData* parseData = pensar_getFileData("_ = S\nS = /a/ /a/ S /b/\nS =\nS = /a/ S",.useRaw = 1);
+	PensarFileData* parseData = pensar_getFileData("_ = S\nS = /a/",.useRaw = 1);
 	pensar_freeFileData(parseData,.doDec=-1);
 	PensarParser *pp = pensarParser_fromFile(parseData);
 	//
@@ -30,8 +31,8 @@ int main(int argc,char **argv){
 		
 	}
 	//
-	pensarParser_free(pp,.doDec=1);
 	pensarTable_free(table,.doDec=1);
+	pensarParser_free(pp,.doDec=1);
 	pensar_freeFileData(parseData,.doDec = 1);
 	//
 	return 0;
