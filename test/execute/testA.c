@@ -11,7 +11,7 @@ int main(int argc,char **argv){
 	if(argc > 1){
 		pensarParser_print(pp);
 	}
-	PensarFileData* inData = pensar_getFileData("ab",.useRaw = 1);
+	PensarFileData* inData = pensar_getFileData("aabb",.useRaw = 1);
 	pensarParser_populate(pp);
 	PensarNode* node = pensarExecute_parseData(pp,inData,(PensarDict){0});
 	if(argc > 1)

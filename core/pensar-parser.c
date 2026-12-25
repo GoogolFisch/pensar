@@ -208,6 +208,7 @@ ssize_t pensarParser_free_(PensarParser *pars,struct Pensar_free_set settings){
 	pensarTable_free(pars->table,.doDec = 1);
 	free(pars->lines);
 	pensar_freeFileData(pars->fileData,.doDec = 1);
+	//if(!settings.isIndirection)
 	free(pars);
 	return 0;
 }

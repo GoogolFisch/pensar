@@ -56,7 +56,8 @@ ssize_t pensar_freeFileData_(PensarFileData *fData,struct Pensar_free_set settin
 	if(!(fData->flags & 1)){
 		free(fData->data);
 	}
-	free(fData);
+	if(!settings.isIndirection)
+		free(fData);
 	return 0;
 }
 char pensarFileData_getAt(PensarFileData *fData,size_t offset){

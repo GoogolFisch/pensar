@@ -34,7 +34,7 @@ typedef struct PensarNode{
 	PensarSlice    groupName;
 	PensarLocation loc;
 	size_t         length;
-	struct PensarNode *children;
+	struct PensarNode **children;
 }PensarNode;
 typedef struct PensarParser PensarParser;
 typedef struct PensarDictElement{
@@ -54,6 +54,7 @@ typedef struct PensarError{
 struct Pensar_free_set{
 	char forceFree;
 	char doDec;
+	char isIndirection;
 };
 struct Pensar_print_set{
 	int indent;
