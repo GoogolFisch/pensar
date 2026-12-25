@@ -196,12 +196,13 @@ pensarRegexParse_NextRule:
 		return NULL;
 	}
 	PensarNode *node = malloc(sizeof(PensarNode));
-	node->refCount = 0;
-	node->flags    = 0;
-	node->ruleName = (PensarSlice){0};
-	node->loc      = pensarLocation_range(fData,begin,offset);
-	node->length   = 0;
-	node->children = NULL;
+	node->refCount  = 0;
+	node->flags     = 0;
+	node->ruleName  = (PensarSlice){0};
+	node->groupName = (PensarSlice){0};
+	node->loc       = pensarLocation_range(fData,begin,offset);
+	node->length    = 0;
+	node->children  = NULL;
 	return node;
 }
 

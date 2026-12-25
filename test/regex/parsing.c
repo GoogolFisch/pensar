@@ -14,6 +14,7 @@ void runtestelm(struct PensarRegex *regRule,PensarFileData *testData,int prit){
 }
 
 void runtesting(PensarFileData *pfd,int prit){
+	pensar_freeFileData(pfd,.doDec=-1);
 	struct PensarRegex *regRule;
 	PensarLocation loc = {0};
 	if(prit)printf("=== %s\n",pfd->data);
@@ -28,7 +29,7 @@ void runtesting(PensarFileData *pfd,int prit){
 
 	// destruct
 	pensarRegex_free(regRule);
-	pensar_freeFileData(pfd);
+	pensar_freeFileData(pfd,.doDec=1);
 }
 
 
