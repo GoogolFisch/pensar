@@ -118,7 +118,7 @@ static struct PensarTableEntry pensarTableR__fillBack(
 				.ref = &(pars->lines[finder]),
 			};
 			if(pensarTableE__findInsideRules(newEntry,&newRule,lenEntry)){
-				printf(" collision!\n");
+				//printf(" collision!\n");
 				continue;
 			}
 			if(lenEntry >= capEntry){
@@ -189,8 +189,6 @@ void pensarTableE_next(struct PensarParser *pars,struct PensarTableEntry *pte,
 		char wasInside = 0;
 		for(size_t checker = 0;checker < lenCheck;checker++){
 			if(pensarTableSlice__equals(ruleName,checkList[checker])){
-				printf("(2026-12-16T13:20:31) %ld ",ruleName.length);
-				pensarSlice_print(ruleName);
 				wasInside = 1;
 				break;
 			}

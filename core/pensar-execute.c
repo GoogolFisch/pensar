@@ -3,6 +3,10 @@
 #include"./pensar-struct.c"
 #include"../pensar.h"
 
+#ifndef DEBUG
+#define DEBUG(...) printf(__VA_ARGS__)
+#endif
+
 
 static void pensarExecute__appendNode(struct PensarExecute *check,struct PensarExecutePlace pep){
 	if(check->length >= check->capacity){
@@ -26,6 +30,7 @@ static int pensarExecute__appendReduction(struct PensarTable *table,struct Pensa
 		if(pae->name.data != NULL)
 			continue;
 		found++;
+		DEBUG("(2026-12-26T12:55:21) %ld\n",pae->shiftRule);
 		pensarExecute__appendNode(check,
 				(struct PensarExecutePlace){
 				.pn = NULL,
@@ -53,12 +58,14 @@ static struct PensarExecutePlace pensarExecute__parseRegex(
 		if(pae->name.data == NULL) continue;
 		if(pae->name.length  != 0) continue;
 		PensarNode *node = pensarRegex_parseRegex((void*)(pae->name.data),pfd,loc);
-		if(node != NULL)
+		if(node != NULL){
+			DEBUG("(2026-12-26T13:25:52) Found regex %ld\n",over);
 			return (struct PensarExecutePlace){
 				.pn = node,
 				.rule = pae->shiftRule,
 				.reduction = -1,
 			};
+		}
 	}
 	return (struct PensarExecutePlace){0};
 }
@@ -70,16 +77,16 @@ static void pensarExecute__findReduction(struct PensarExecute *check){
 		check->length = index;
 	}
 }
-static PensarNode* pensarExecute__findLastNode(struct PensarExecute *check){
+static struct PensarExecutePlace pensarExecute__findLastNode(struct PensarExecute *check){
 	for(ssize_t index = check->length - 1;index >= 0;index--){
 		if(check->list[index].reduction != -1)
 			continue;
-		return check->list[index].pn;
+		return check->list[index];
 	}
-	return NULL;
+	return (struct PensarExecutePlace){0,.reduction = -2};
 }
 static PensarLocation pensarExecute__findLastLoc(struct PensarExecute *check){
-	PensarNode *node = pensarExecute__findLastNode(check);
+	PensarNode *node = pensarExecute__findLastNode(check).pn;
 	PensarLocation ploc = (PensarLocation){0,.endIdx = ((size_t)-1) >> 1,.endRow = -1,.endCol = -1};
 	if(node != NULL){
 		ploc = node->loc;
@@ -89,13 +96,14 @@ static PensarLocation pensarExecute__findLastLoc(struct PensarExecute *check){
 	}
 	return ploc;
 }
-static struct PensarExecutePlace pensarExecute__goReduction(
+static struct PensarExecutePlace pensarExecute__doReduction(
 		struct PensarParser *parso,
 		struct PensarExecute *check,
 		PensarDict funcTable){
 	// TODO
 	check->length--;
 	size_t currentReduction = check->list[check->length].reduction;
+	DEBUG("(2026-12-26T13:39:54) %zu",currentReduction);
 	struct PensarParserLine *line = &(parso->lines[currentReduction]);
 
 	PensarNode *pn = malloc(sizeof(PensarNode));
@@ -114,10 +122,12 @@ static struct PensarExecutePlace pensarExecute__goReduction(
 		moveNode->refCount++;
 	}
 	if(rightBound < 0){
+		DEBUG(" Err\n");
 		free(pn);
 		free(lower);
 		return (struct PensarExecutePlace){0,.reduction=-1};
 	}
+	DEBUG(" Suc\n");
 	check->length = rightBound;
 
 	pn->children = lower;
@@ -173,6 +183,7 @@ PensarNode *pensarExecute_parseData(struct PensarParser *parso,
 
 	// repeat:
 	while(1){
+		DEBUG("(2026-12-26T12:47:37) -\n");
 		// - Find if reduction (if yes, note it)
 		pensarExecute__appendReduction(table,&check);
 		// - Find working regex rule
@@ -185,9 +196,10 @@ PensarNode *pensarExecute_parseData(struct PensarParser *parso,
 		// - goback to last reduction. (if no found, error out)
 		pensarExecute__findReduction(&check);
 		// - performe reduction
-		node = pensarExecute__goReduction(parso,&check,funcTable);
-		PensarNode *lastNode = pensarExecute__findLastNode(&check);
-		if(lastNode == NULL){
+		ssize_t currentReduction = check.list[check.length - 1].reduction;
+		node = pensarExecute__doReduction(parso,&check,funcTable);
+		struct PensarExecutePlace lastNode = pensarExecute__findLastNode(&check);
+		if(lastNode.pn == NULL && currentReduction == 0){
 			free(check.list);
 			return node.pn;
 		}

@@ -229,6 +229,7 @@ void pensarRegex_print_(struct PensarRegex *regex,struct Pensar_print_set settin
 		}
 		if(wasOn){fprintf(fout,"%02x",255); }
 		fprintf(fout,"]");
+		fprintf(fout,"%c","? +*"[(uint8_t)pre->repeating]);
 	}
 	fprintf(fout,"%ld",regex->ruleLength);
 
