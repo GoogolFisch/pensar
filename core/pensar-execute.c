@@ -3,6 +3,7 @@
 #include"./pensar-struct.c"
 #include"../pensar.h"
 
+#define DEBUG(...)
 #ifndef DEBUG
 #define DEBUG(...) printf(__VA_ARGS__)
 #endif
@@ -96,18 +97,46 @@ static PensarLocation pensarExecute__findLastLoc(struct PensarExecute *check){
 	}
 	return ploc;
 }
+static void pensarExecute__subnodeAppend(PensarNode ***lower,size_t *cap,size_t *len,PensarNode *subNode){
+	if(*len >= *cap){
+		*cap *= 2;
+		(*lower) = realloc(*lower,sizeof(PensarNode*) * (*cap));
+	}
+	(*lower)[*len] = subNode;
+	(*len)++;
+	subNode->refCount++;
+
+}
+static void pensarExecute__nodeAppendNode(
+		PensarNode ***lower,
+		size_t *capacity,
+		size_t *length,
+		PensarNode *subNode,
+		struct PensarParserElement *ppe){
+	if(ppe->flags & PensarParser_Hide){
+		pensarNode_free(subNode,.doDec=1);
+		return;
+	}
+	if(!(ppe->flags & PensarParser_UnFold)){
+		pensarExecute__subnodeAppend(lower,capacity,length,subNode);
+		return;
+	}
+	for(size_t over = 0;over < subNode->length;over++){
+		pensarExecute__subnodeAppend(lower,capacity,length,subNode->children[over]);
+	}
+	//subNode->length = 0;
+	pensarNode_free(subNode,.doDec=1);
+}
 static struct PensarExecutePlace pensarExecute__doReduction(
 		struct PensarParser *parso,
 		struct PensarExecute *check,
 		PensarDict funcTable){
-	// TODO
+	// TODO split this function!
 	check->length--;
 	size_t currentReduction = check->list[check->length].reduction;
 	DEBUG("(2026-12-26T13:39:54) %zu",currentReduction);
 	struct PensarParserLine *line = &(parso->lines[currentReduction]);
 
-	PensarNode *pn = malloc(sizeof(PensarNode));
-	PensarNode **lower = malloc(sizeof(PensarNode) * line->length);
 
 	ssize_t rightBound = check->length;
 	for(ssize_t index = line->length - 1;index >= 0;index--){
@@ -118,20 +147,27 @@ static struct PensarExecutePlace pensarExecute__doReduction(
 		PensarNode *moveNode = check->list[rightBound].pn;
 		if(rightBound   < 0)*(int*)NULL = 0;
 		if(moveNode == NULL)*(int*)NULL = 0;
-		lower[index] = moveNode;
-		moveNode->refCount++;
 	}
 	if(rightBound < 0){
 		DEBUG(" Err\n");
-		free(pn);
-		free(lower);
 		return (struct PensarExecutePlace){0,.reduction=-1};
 	}
-	DEBUG(" Suc\n");
+
+	size_t rightIndex = rightBound;
+	PensarNode *pn = malloc(sizeof(PensarNode));
+	size_t capacity = line->length;
+	size_t length   = 0;
+	PensarNode **lower = malloc(sizeof(PensarNode*) * capacity);
+	for(ssize_t index = 0;rightIndex < check->length;rightIndex++,index++){
+		while(check->list[rightIndex].reduction != -1)rightIndex++;
+		PensarNode *moveNode = check->list[rightIndex].pn;
+		pensarExecute__nodeAppendNode(&lower,&capacity,&length,moveNode,&(line->rules[index]));
+	}
 	check->length = rightBound;
+	DEBUG(" Suc\n");
 
 	pn->children = lower;
-	pn->length = line->length;
+	pn->length = length;
 	pn->refCount = 0;
 	if(line->length > 0){
 		pn->loc = pensarLocation_merge(lower[0]->loc,lower[line->length - 1]->loc);
