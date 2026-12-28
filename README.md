@@ -1,7 +1,7 @@
 # A SLR parser written in C
 
 ## How to use
-```
+```c
 // You get FileData
 PensarFileData* parseData = pensar_getFileData("./gram.gr");
 // parseData = pensar_getFileData("./gram.gr",.useRaw = 1);
