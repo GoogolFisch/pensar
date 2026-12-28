@@ -81,6 +81,10 @@ ssize_t pensar_freeFileData_(PensarFileData *fData,struct Pensar_free_set settin
 void pensarLocation_print_(PensarLocation node,struct Pensar_print_set settings);
 #define pensarLocation_print(node,...) pensarLocation_print_(node,(struct Pensar_print_set){__VA_ARGS__})
 
+PensarLocation pensarLocation_merge(PensarLocation lower,PensarLocation upper);
+
+char pensarLocation_later(PensarLocation begin,PensarLocation end);
+
 void pensarSlice_print_(PensarSlice node,struct Pensar_print_set settings);
 #define pensarSlice_print(node,...) pensarSlice_print_(node,(struct Pensar_print_set){__VA_ARGS__})
 
@@ -110,9 +114,15 @@ void pensarNode_print_(PensarNode *node,struct Pensar_print_set settings);
 ssize_t pensarNode_free_(PensarNode *node,struct Pensar_free_set settings);
 #define pensarNode_free(node,...) pensarNode_free_(node,(struct Pensar_free_set){__VA_ARGS__})
 
-//-execute // will change?
+//-execute
+typedef struct PensarExecuteInfo{
+	PensarNode *lastNode;
+	PensarNode *farNode;
+	char atEOF;
+} PensarExecuteInfo;
 PensarNode *pensarExecute_parseData(PensarParser *parso,
 		PensarFileData *pfd,
-		PensarDict funcTable);
+		PensarDict funcTable,
+		/*OUTPUT*/ PensarExecuteInfo *errors);
 
 #endif

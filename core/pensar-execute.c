@@ -9,7 +9,10 @@
 #endif
 
 
-static void pensarExecute__appendNode(struct PensarExecute *check,struct PensarExecutePlace pep){
+static void pensarExecute__appendNode(
+		struct PensarExecute *check,
+		struct PensarExecutePlace pep,
+		struct PensarExecuteInfo *errors){
 	if(check->length >= check->capacity){
 		check->capacity *= 2;
 		size_t size = sizeof(struct PensarExecutePlace) * check->capacity;
@@ -17,6 +20,19 @@ static void pensarExecute__appendNode(struct PensarExecute *check,struct PensarE
 	}
 	check->list[check->length] = pep;
 	check->length++;
+	if(errors == NULL)return;
+	if(pep.pn == NULL)return;
+	//
+	pensarNode_free(errors->lastNode,.doDec=1);
+	errors->lastNode = pep.pn;
+	pensarNode_free(errors->lastNode,.doDec=-1);
+	//
+	if(pensarLocation_later(errors->farNode->loc,pep.pn->loc)){
+		pensarNode_free(errors->farNode,.doDec=1);
+		errors->farNode = pep.pn;
+		pensarNode_free(errors->farNode,.doDec=-1);
+	}
+
 }
 static int pensarExecute__appendReduction(struct PensarTable *table,struct PensarExecute *check){
 	if(table->length    <= 0)*(int*)NULL = 0;
@@ -37,7 +53,7 @@ static int pensarExecute__appendReduction(struct PensarTable *table,struct Pensa
 				.pn = NULL,
 				.reduction = pae->shiftRule,
 				.rule = currentRule,
-				});
+				},NULL);
 	}
 	return found;
 }
@@ -206,7 +222,9 @@ static size_t pensarExecute__afterReduction(
 
 PensarNode *pensarExecute_parseData(struct PensarParser *parso,
 		PensarFileData *pfd,
-		PensarDict funcTable){
+		PensarDict funcTable,
+		/*OUTPUT*/ PensarExecuteInfo *errors){
+	// TODO return user-error information
 	struct PensarTable *table = parso->table;
 	// step 1: initialize
 	PensarLocation loc = {.endCol=1,.endRow=1};
@@ -225,8 +243,10 @@ PensarNode *pensarExecute_parseData(struct PensarParser *parso,
 		// - Find working regex rule
 		struct PensarExecutePlace node = pensarExecute__parseRegex(table,&check,pfd,loc);
 		if(node.pn){
-			pensarExecute__appendNode(&check,node);
+			pensarExecute__appendNode(&check,node,errors);
 			loc = node.pn->loc;
+			if(errors != NULL)
+				errors->atEOF = loc.endIdx >= (int64_t)pfd->length;
 			continue;
 		}
 		// - goback to last reduction. (if no found, error out)
@@ -242,7 +262,7 @@ PensarNode *pensarExecute_parseData(struct PensarParser *parso,
 		if(node.pn == NULL)break;
 		// - based on reduction and prev rule jump (if no rule found, it terminated)
 		node.rule = pensarExecute__afterReduction(table,&check,node);
-		pensarExecute__appendNode(&check,node);
+		pensarExecute__appendNode(&check,node,errors);
 	}
 	for(size_t over = 0;over < check.length;over++){
 		pensarNode_free(check.list[over].pn);

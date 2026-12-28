@@ -94,8 +94,6 @@ PensarLocation pensarLocation_merge(PensarLocation lower,PensarLocation upper){
 		.endRow = upper.endRow,
 	};
 }
-
-
 void pensarLocation_print_(PensarLocation loc,struct Pensar_print_set settings){
 	FILE *fout = settings.outFile;
 	if(settings.outFile == NULL)fout = stdout;
@@ -108,6 +106,9 @@ void pensarLocation_print_(PensarLocation loc,struct Pensar_print_set settings){
 	if(!settings.noNewline){
 		fprintf(fout,"\n");
 	}
+}
+char pensarLocation_later(PensarLocation begin,PensarLocation end){
+	return begin.idx < end.idx;
 }
 
 ssize_t pensarSlice_free_(PensarSlice slice,struct Pensar_free_set settings){

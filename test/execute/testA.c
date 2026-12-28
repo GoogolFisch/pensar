@@ -13,7 +13,7 @@ int main(int argc,char **argv){
 	}
 	PensarFileData* inData = pensar_getFileData("aabb",.useRaw = 1);
 	pensarParser_populate(pp);
-	PensarNode* node = pensarExecute_parseData(pp,inData,(PensarDict){0});
+	PensarNode* node = pensarExecute_parseData(pp,inData,(PensarDict){0},NULL);
 	if(argc > 1)
 		pensarNode_print(node);
 
