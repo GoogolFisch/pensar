@@ -71,6 +71,7 @@ ssize_t pensar_decRefCount(void *data);
 struct Pensar_gfd_set{
 	char useRaw;
 	size_t readLength;
+	char canNull;
 };
 PensarFileData *pensar_getFileData_(char *filePath,struct Pensar_gfd_set settings);
 #define pensar_getFileData(path,...) pensar_getFileData_(path,(struct Pensar_gfd_set){__VA_ARGS__})

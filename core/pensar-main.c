@@ -20,12 +20,22 @@ PensarFileData *pensar_getFileData_(char *filePath,struct Pensar_gfd_set setting
 	size_t fileLength = settings.readLength;
 	if(settings.useRaw){
 		fileData = filePath;
+		if(filePath == NULL && settings.canNull)
+			return NULL;
 		if(fileLength == 0){
 			fileLength = strlen(filePath);
 		}
 	}
 	else{
 		FILE* fptr = fopen(filePath,"r");
+		if(settings.canNull && fptr == NULL)
+			return NULL;
+		if(fptr == NULL){
+			fileLength = 0;
+			fileData = "";
+			settings.useRaw = 1;
+			goto __pensar_getFileData__;
+		}
 		if(fileLength == 0){
 			fseek(fptr,0L,SEEK_END);
 			fileLength = ftell(fptr);
@@ -35,6 +45,7 @@ PensarFileData *pensar_getFileData_(char *filePath,struct Pensar_gfd_set setting
 		fileLength = fread(fileData,sizeof(char),fileLength,fptr);
 		fileData[fileLength] = 0;
 	}
+__pensar_GetFileData__:
 	PensarFileData *pfd = malloc(sizeof(PensarFileData));
 	pfd->refCount = 0;
 	pfd->length   = fileLength;
