@@ -13,6 +13,7 @@ static void pensarExecute__appendNode(
 		struct PensarExecute *check,
 		struct PensarExecutePlace pep,
 		struct PensarExecuteInfo *errors){
+	//pensarNode_free(pep.pn,.doDec=-1);
 	if(check->length >= check->capacity){
 		check->capacity *= 2;
 		size_t size = sizeof(struct PensarExecutePlace) * check->capacity;
@@ -23,14 +24,16 @@ static void pensarExecute__appendNode(
 	if(errors == NULL)return;
 	if(pep.pn == NULL)return;
 	//
-	pensarNode_free(errors->lastNode,.doDec=1);
+	if(errors->lastNode)
+		errors->lastNode->refCount--;
 	errors->lastNode = pep.pn;
-	pensarNode_free(errors->lastNode,.doDec=-1);
+	errors->lastNode->refCount++;
 	//
-	if(pensarLocation_later(errors->farNode->loc,pep.pn->loc)){
-		pensarNode_free(errors->farNode,.doDec=1);
+	if(errors->farNode == NULL || pensarLocation_later(errors->farNode->loc,pep.pn->loc)){
+		if(errors->farNode)
+			errors->farNode->refCount--;
 		errors->farNode = pep.pn;
-		pensarNode_free(errors->farNode,.doDec=-1);
+		errors->farNode->refCount++;
 	}
 
 }

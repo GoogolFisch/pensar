@@ -71,6 +71,7 @@ int32_t main(int32_t argc,char **argv){
 	int isDebugMode = 1;
 	int isTestingMode = 0;
 	int isAllRebuild  = 0;
+	int isExample = 0;
 	if(argc > 1){
 		if(strcmp(argv[1],"release") == 0){
 			isDebugMode = 0;
@@ -80,6 +81,9 @@ int32_t main(int32_t argc,char **argv){
 		}
 		if(strcmp(argv[1],"all") == 0){
 			isAllRebuild = 1;
+		}
+		if(strcmp(argv[1],"example") == 0){
+			isExample = 1;
 		}
 	}
 	if(isAllRebuild || task_needs_rebuild_many("./boot","./build.c","./builder/util.h",NULL)){
@@ -102,6 +106,14 @@ int32_t main(int32_t argc,char **argv){
 	task_add_args_merge(&t,flags);
 	task_add_args_many(&t,"-c","-o","pensar.o","./pensar-compile-unit.c",NULL);
 	task_exec(&t);
+	if(isExample){
+		task_await(&t);
+		task_clear_args(&t);
+		task_set_file(&t,CC);
+		task_add_args_merge(&t,flags);
+		task_add_args_many(&t,"./example.c","./pensar.o","-o","./example.out",NULL);
+		task_exec(&t);
+	}
 	//
 	task_await(&t);
 	return 0;
