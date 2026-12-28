@@ -34,7 +34,7 @@ PensarFileData *pensar_getFileData_(char *filePath,struct Pensar_gfd_set setting
 			fileLength = 0;
 			fileData = "";
 			settings.useRaw = 1;
-			goto __pensar_getFileData__;
+			goto __pensar_GetFileData__;
 		}
 		if(fileLength == 0){
 			fseek(fptr,0L,SEEK_END);
