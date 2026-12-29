@@ -12,7 +12,7 @@ void print_pte(struct PensarTableEntry *pte){
 int main(int argc,char **argv){
 	argv = argv;
 	//
-	PensarFileData* parseData = pensar_getFileData("_ = /a/ ?\r\n\n//\n\n",.useRaw = 1);
+	PensarFileData* parseData = pensar_getFileData("_ = S\r\nS = /a/ | /b/",.useRaw = 1);
 	pensar_freeFileData(parseData,.doDec=-1);
 	PensarParser *pp = pensarParser_fromFile(parseData);
 	//
