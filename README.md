@@ -34,3 +34,30 @@ pensarparser_free(pp);
 pensar_freeFileData(parseData,.doDec=1);
 pensar_freeFileData(inData,.doDec=1);
 ```
+
+## How to grammer
+```
+// use _ with only one starting symbol.
+_ = S
+
+// then you can
+S = L S R | M
+L = L l
+R = R r
+L = lend
+R = rend
+
+// for terminals you can use:
+M = /c/
+l = /a/
+r = /b/
+lend = /c/
+rend = /d/
+
+// but you can also mix
+Object = /\{/ ObjectList /\}/
+// Warning:
+// Regex is not like other regex
+// use escape any special character
+// and there are not conditionals
+```
