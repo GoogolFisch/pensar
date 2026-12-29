@@ -1,4 +1,6 @@
 # A SLR parser written in C
+To run this do `gcc ./build.c && ./a.out` then you will have `./boot` \
+Options are:`release`, `test`, `all`, `example`
 
 ## How to use
 ```c

@@ -64,8 +64,9 @@ static struct PensarParserElement pensarParser__readNext(PensarFileData *fData,P
 }
 static struct PensarParserLine pensarParser__lineSkip(PensarFileData *fData,PensarLocation loc,size_t offset){
 	char readChar = 1;
-	while(readChar != '\n'){
+	while(readChar != '\n' && readChar != '\r'){
 		readChar = pensarFileData_getAt(fData,offset);
+		offset++;
 		if(offset >= fData->length)break;
 	}
 	return (struct PensarParserLine){
@@ -126,6 +127,13 @@ static struct PensarParserLine pensarParser__readList(PensarFileData *fData,Pens
 		// normal behavoir
 		struct PensarParserElement ppe = pensarParser__readNext(fData,begin);
 		offset = ppe.loc.endIdx;
+		//
+		if(ppe.rule.length == 0 && ppe.regex == NULL){
+			//pensarSlice_free(ppe.rule,.doDec=1);
+			offset++;
+			break;
+		}
+		// */
 		if(ppe.regex == NULL && ppe.rule.data == NULL)continue;
 		if(length >= capacity){
 			capacity *= 2;
@@ -163,6 +171,9 @@ PensarParser *pensarParser_fromFile_(PensarFileData *fData,struct PensarP_ff_set
 		if(offset >= fData->length)break;
 		struct PensarParserLine ppl = pensarParser__readList(fData,begin);
 		begin = ppl.loc;
+		if(begin.idx == begin.endIdx){
+			begin.endIdx++;
+		}
 		if(ppl.fnName.data == NULL)continue;
 		if(length >= capacity){
 			capacity *= 2;

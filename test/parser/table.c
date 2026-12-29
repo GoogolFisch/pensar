@@ -1,7 +1,5 @@
 #include"../../pensar-compile-unit.c"
 
-
-
 void print_pte(struct PensarTableEntry *pte){
 	printf(" %ld <",pte->length);
 
